@@ -1,5 +1,5 @@
 import { makeReader, write, connectWallet, activeAccount, balanceOf, short, toGen, GEN, fmtErr }
-  from "../shared/genlayer-lite.js";
+  from "./shared/genlayer-lite.js";
 
 const CONTRACT = "0xeefA6242387E4aEF1cbD7092EE78a7f43B6b2359";
 const { read } = makeReader(CONTRACT);
