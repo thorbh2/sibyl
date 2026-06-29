@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sibyl — Insurance that settles itself</title>
+<meta name="description" content="Parametric insurance on GenLayer. Cover a measurable real-world condition with a public source; a validator set reads it and pays out automatically. No claims, no adjusters." />
+<link rel="stylesheet" href="./styles.css?v=20">
+<link rel="preconnect" href="https://rsms.me/">
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top"><span class="logo-mark"><i class="ph-fill ph-shield-check"></i></span> Sibyl</a>
+    <div class="nav-mid"><a href="#flow">How it works</a><a href="#policies">Policies</a><a href="#faq">FAQ</a></div>
+    <div class="nav-end">
+      <span id="walletslot"><button class="btn ghost sm" id="connectBtn">Connect</button></span>
+      <button class="btn primary sm" id="navPostBtn">Open a policy</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="orbCanvas"></canvas>
+  <div class="hero-wash"></div>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <span class="pill reveal"><span class="pdot"></span> Parametric insurance · live on GenLayer</span>
+      <h1 class="reveal d1">Insurance that<br><em>settles itself.</em></h1>
+      <p class="lede reveal d2">Cover any measurable real-world condition with a public source. At settlement, a validator set reads the source and the payout moves on its own — no claim forms, no adjusters, no waiting on a cheque.</p>
+      <div class="hero-cta reveal d3">
+        <button class="btn primary lg" id="heroPostBtn">Open a policy <i class="ph-bold ph-arrow-right"></i></button>
+        <a class="btn soft lg" href="#flow">How it works</a>
+      </div>
+      <div class="hero-trust reveal d4"><span><i class="ph-fill ph-circle"></i> Payout pre-funded</span><span><i class="ph-fill ph-circle"></i> Settled by consensus</span><span><i class="ph-fill ph-circle"></i> No paperwork</span></div>
+    </div>
+    <div class="hero-visual reveal d2">
+      <div class="pcard">
+        <div class="pc-glow"></div>
+        <div class="pc-head"><span class="pc-tag">Live policy</span><span class="pc-status" id="pcStatus">—</span></div>
+        <div class="pc-desc" id="pcDesc">Reading the chain…</div>
+        <div class="pc-cond"><span class="pc-cond-l">Pays out if</span><span id="pcCond">—</span></div>
+        <div class="pc-amts"><div><span>Premium</span><b id="pcPremium">—</b></div><i class="ph-bold ph-arrow-right"></i><div><span>Payout</span><b id="pcPayout">—</b></div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="logos">
+  <span class="logos-l">Built on</span>
+  <div class="logos-row"><span><i class="ph-bold ph-cube"></i> GenLayer studionet</span><span><i class="ph-bold ph-scales"></i> Equivalence Principle</span><span><i class="ph-bold ph-globe-simple"></i> On-chain web reads</span><span><i class="ph-bold ph-currency-circle-dollar"></i> Native GEN escrow</span></div>
+</section>
+
+<main>
+  <!-- SIGNATURE: animated value flow -->
+  <section class="flow" id="flow">
+    <div class="sec-head reveal"><span class="kicker">How it works</span><h2>Watch the value move.</h2><p>From premium to payout, every step is escrow plus one impartial read of the source.</p></div>
+    <div class="flow-rail reveal d1">
+      <div class="node"><div class="node-ic"><i class="ph-fill ph-user"></i></div><h4>Holder</h4><p>Writes the policy, pays the premium.</p></div>
+      <div class="wire"><span class="pulse"></span><label>premium →</label></div>
+      <div class="node"><div class="node-ic alt"><i class="ph-fill ph-buildings"></i></div><h4>Insurer</h4><p>Stakes the full payout into escrow.</p></div>
+      <div class="wire"><span class="pulse d"></span><label>payout locked →</label></div>
+      <div class="node"><div class="node-ic acc"><i class="ph-fill ph-shield-check"></i></div><h4>Contract</h4><p>Reads the source. Condition true → pays the holder. False → returns the stake.</p></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats">
+    <div class="stat reveal"><b id="stActive">0</b><span>Active policies</span></div>
+    <div class="stat reveal d1"><b id="stLocked">0</b><span>GEN payout locked</span></div>
+    <div class="stat reveal d2"><b id="stSettled">0</b><span>Settled on-chain</span></div>
+    <div class="stat reveal d3"><button class="btn soft sm" id="refreshBtn"><i class="ph-bold ph-arrows-clockwise"></i> Sync</button></div>
+  </section>
+
+  <!-- POLICIES -->
+  <section class="policies" id="policies">
+    <div class="sec-head row reveal"><div><span class="kicker">On-chain, right now</span><h2>Live policies</h2></div><span class="mono count" id="polCount">—</span></div>
+    <div class="pol-list" id="polList"><div class="p-empty">Reading the chain…</div></div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="sec-head reveal"><span class="kicker">Questions</span><h2>Good to know</h2></div>
+    <div class="faq-list">
+      <details class="q reveal"><summary>Who funds the payout?</summary><p>The insurer who underwrote the policy. They stake the full payout into the contract up front, so the funds covering you are escrowed from day one.</p></details>
+      <details class="q reveal d1"><summary>How does it decide if the condition is true?</summary><p>At settlement the contract fetches the public source on-chain and a validator set reads it. They must converge on the same true/false answer before any funds move.</p></details>
+      <details class="q reveal d2"><summary>What if no insurer takes my policy?</summary><p>It stays open and you can cancel to reclaim your premium. A policy only goes live once an insurer stakes the payout.</p></details>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="cta-card reveal">
+      <h2>Cover something measurable.</h2>
+      <p>If the truth lives on a public page, Sibyl can insure against it.</p>
+      <button class="btn light lg" id="ctaPostBtn">Open a policy <i class="ph-bold ph-arrow-right"></i></button>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="foot-brand"><a class="brand" href="#top"><span class="logo-mark"><i class="ph-fill ph-shield-check"></i></span> Sibyl</a><p>Parametric insurance on GenLayer studionet.</p></div>
+    <div class="foot-cols">
+      <div class="foot-col"><span class="foot-h">Product</span><a href="#flow">How it works</a><a href="#policies">Policies</a><a href="#faq">FAQ</a></div>
+      <div class="foot-col"><span class="foot-h">GenLayer</span><a href="https://docs.genlayer.com/" target="_blank" rel="noopener">Docs</a><a href="https://studio.genlayer.com/" target="_blank" rel="noopener">Studio</a><a id="contractLink" href="https://explorer-studio.genlayer.com/contracts/0xeefA6242387E4aEF1cbD7092EE78a7f43B6b2359" target="_blank" rel="noopener">Contract 0xeefA...2359 -></a></div>
+    </div>
+  </div>
+  <div class="foot-base"><span>Sibyl · studionet</span><span class="net"><span class="net-dot"></span>live</span></div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-h"><h3 id="drawerTitle">Open a policy</h3><button class="icon-btn" id="closeDrawer" aria-label="Close"><i class="ph-bold ph-x"></i></button></div>
+  <div class="drawer-b" id="drawerBody"></div>
+</aside>
+<div id="log"></div>
+<script type="module" src="./app.js?v=20"></script>
+</body>
+</html>
